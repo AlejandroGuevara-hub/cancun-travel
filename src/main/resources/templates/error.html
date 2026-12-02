@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No pudimos abrir esta página | CancunTravel</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header class="site-header"><nav class="nav-wrap"><a class="brand" th:href="@{/welcome}">cancun<span>travel</span></a><div class="nav-links"><a th:href="@{/trips}">Viajes</a><a th:href="@{/plans}">Planes</a></div></nav></header>
+  <main class="container-shell section narrow">
+    <span class="eyebrow" th:text="'ERROR ' + ${status}">ERROR</span>
+    <h1 class="page-title">No pudimos abrir esta página<span class="accent">.</span></h1>
+    <div th:switch="${status}">
+      <p th:case="400">Revisa los datos enviados y vuelve a intentarlo desde el formulario.</p>
+      <p th:case="403">No tienes permiso para realizar esta acción. Comprueba tu cuenta o vuelve a iniciar sesión.</p>
+      <p th:case="404">La página o el registro que buscas no existe. Vuelve al catálogo para continuar.</p>
+      <p th:case="405">Esta dirección no admite esa acción. Abre la página correspondiente y utiliza su formulario.</p>
+      <p th:case="409">El registro cambió o la acción ya fue realizada. Actualiza la página antes de volver a intentarlo.</p>
+      <p th:case="*">No pudimos completar la solicitud. Vuelve a intentarlo más tarde.</p>
+    </div>
+    <a class="btn-main" th:href="@{/trips}">Explorar viajes</a>
+    <a class="btn-outline" th:href="@{/}">Volver a mi panel</a>
+  </main>
+</body>
+</html>

@@ -1,9 +1,14 @@
--- Actualiza presupuestos de la versi?n anterior antes de que Hibernate lea el enum.
+-- Actualiza presupuestos de la versión anterior antes de que Hibernate lea el enum.
 DO $$
 DECLARE constraint_name text;
 BEGIN
     IF to_regclass('public.trip') IS NOT NULL THEN
         ALTER TABLE public.trip ADD COLUMN IF NOT EXISTS version bigint NOT NULL DEFAULT 0;
+        ALTER TABLE public.trip ADD COLUMN IF NOT EXISTS completed_by_guide boolean NOT NULL DEFAULT false;
+    END IF;
+    IF to_regclass('public.travel_event') IS NOT NULL THEN
+        ALTER TABLE public.travel_event ADD COLUMN IF NOT EXISTS trip_id bigint;
+        ALTER TABLE public.travel_event ADD COLUMN IF NOT EXISTS trip_completed boolean NOT NULL DEFAULT false;
     END IF;
     IF to_regclass('public.budget') IS NOT NULL THEN
         FOR constraint_name IN
