@@ -56,3 +56,33 @@ El código Java está bajo `src/main/java/com/cancuntravel/app`:
 - `web/form`: objetos para validar formularios.
 
 La clase principal permanece en el paquete raíz para que Spring detecte los componentes. Las vistas Thymeleaf están en `src/main/resources/templates`, los archivos estáticos en `src/main/resources/static` y las pruebas en `src/test/java`, con paquetes correspondientes.
+
+## Despliegue en Clever Cloud
+
+Use una aplicación **Java + Maven**, Java 25 y un complemento PostgreSQL vinculado. Configure estas variables en Clever Cloud:
+
+```text
+CC_JAVA_VERSION=25
+CC_MAVEN_BUILD_GOAL=clean package -DskipTests
+CC_JAR_PATH=target/CancunTravel-0.0.1-SNAPSHOT.jar
+CC_JAR_ARGS=--spring.profiles.active=prod
+CC_HEALTH_CHECK_PATH=/plans
+```
+
+Ejecute `.\mvnw.cmd clean verify` localmente antes de publicar. El perfil `prod` se activa al ejecutar el JAR, para que las pruebas no hereden credenciales de la base online. En cloud se omite la ejecución de pruebas después de validarlas localmente.
+
+El perfil `prod` utiliza las variables `POSTGRESQL_ADDON_HOST`, `POSTGRESQL_ADDON_PORT`, `POSTGRESQL_ADDON_DB`, `POSTGRESQL_ADDON_USER` y `POSTGRESQL_ADDON_PASSWORD` que aporta el complemento. También admite `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` como sustitución explícita; `DB_URL` debe ser una URL JDBC. Mantenga HTTPS obligatorio en Clever Cloud: la aplicación escucha en `0.0.0.0:8080` y utiliza cookies seguras y redirecciones relativas.
+
+Para crear las cinco cuentas iniciales en una base nueva, defina `APP_BOOTSTRAP_ENABLED=true` y contraseñas privadas de 12 a 72 caracteres ASCII imprimibles en:
+
+| Cuenta | Variable de contraseña |
+| --- | --- |
+| administrador | APP_BOOTSTRAP_ADMIN_PASSWORD |
+| dueno | APP_BOOTSTRAP_OWNER_PASSWORD |
+| empleado | APP_BOOTSTRAP_EMPLOYEE_PASSWORD |
+| guia | APP_BOOTSTRAP_GUIDE_PASSWORD |
+| usuario | APP_BOOTSTRAP_USER_PASSWORD |
+
+El inicializador solo crea cuentas ausentes; no modifica contraseñas, roles ni estados existentes. Después del primer arranque, establezca `APP_BOOTSTRAP_ENABLED=false` y elimine las cinco variables de contraseña. Las cuentas permanecen en PostgreSQL. No active el perfil `dev` en la aplicación pública ni guarde claves o copias de la base en Git.
+
+La base online comienza sin viajes, planes ni presupuestos; créelos desde la interfaz con los roles correspondientes. El plan PostgreSQL DEV es para demostraciones y no incluye copias de seguridad. Consulte la [documentación Maven](https://www.clever.cloud/developers/doc/deploy/applications/java/java-maven/) y la [documentación PostgreSQL](https://www.clever.cloud/developers/doc/deploy/databases/postgresql/) de Clever Cloud.

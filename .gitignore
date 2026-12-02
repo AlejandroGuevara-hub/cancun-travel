@@ -34,3 +34,6 @@ build/
 
 # Base H2 local
 /data/
+
+# Local Clever Cloud application link
+/.clever.json
